@@ -1,5 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import {
   ArrowDown,
   Cpu,
@@ -12,6 +19,7 @@ import {
   Terminal,
   Zap,
 } from 'lucide-react';
+import portraitImg from '../assets/krishna-portrait.jpg';
 import { heroHighlights, profile, tickerItems } from '../data/resumeData';
 
 const containerVariants = {
@@ -35,7 +43,9 @@ const itemVariants = {
 
 export default function Hero() {
   const heroRef = useRef(null);
+  const cardRef = useRef(null);
   const [tickerPaused, setTickerPaused] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -46,6 +56,34 @@ export default function Hero() {
   const copyY = useTransform(scrollYProgress, [0, 1], [0, 28]);
   const glowScale = useTransform(scrollYProgress, [0, 1], [1, 1.18]);
   const glowOpacity = useTransform(scrollYProgress, [0, 1], [0.7, 0.15]);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [6, -6]), {
+    stiffness: 180,
+    damping: 22,
+  });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-6, 6]), {
+    stiffness: 180,
+    damping: 22,
+  });
+
+  const handleCardPointerMove = (e) => {
+    const el = cardRef.current;
+    if (!el || prefersReducedMotion) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(px);
+    mouseY.set(py);
+    el.style.setProperty('--px', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--py', `${e.clientY - rect.top}px`);
+  };
+
+  const handleCardPointerLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
 
   return (
     <>
@@ -138,7 +176,21 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="dev-console">
+            <div className="portrait-halo" aria-hidden="true" />
+
+            <motion.div
+              ref={cardRef}
+              className="portrait-showcase"
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { rotateX, rotateY, transformPerspective: 1100 }
+              }
+              onPointerMove={handleCardPointerMove}
+              onPointerLeave={handleCardPointerLeave}
+            >
+              <div className="portrait-sheen" aria-hidden="true" />
+
               <div className="console-topbar">
                 <div className="window-dots" aria-hidden="true">
                   <span />
@@ -147,33 +199,45 @@ export default function Hero() {
                 </div>
                 <span className="console-filename">
                   <Terminal size={12} aria-hidden="true" />
-                  krishna.architecture.kt
+                  krishna.sharma.dev
                 </span>
-                <span className="console-badge">MVVM · COMPOSE</span>
+                <span className="console-badge">CSE · 2027</span>
               </div>
 
-              <div className="console-body">
-                <pre className="code-snippet" aria-label="Developer profile summary in Kotlin syntax">
-                  <code>
-                    <span className="c-kw">data class</span>{' '}
-                    <span className="c-type">EngineerProfile</span>(
-                    {'\n'}  <span className="c-prop">name</span> ={' '}
-                    <span className="c-str">&quot;Krishna Sharma&quot;</span>,
-                    {'\n'}  <span className="c-prop">focus</span> = listOf(
-                    {'\n'}    <span className="c-str">&quot;Android (Kotlin / Compose)&quot;</span>,
-                    {'\n'}    <span className="c-str">&quot;Camera2 / MediaCodec / WebRTC&quot;</span>,
-                    {'\n'}    <span className="c-str">&quot;MERN Stack &amp; Applied AI&quot;</span>
-                    {'\n'}  ),
-                    {'\n'}  <span className="c-prop">dsaSolved</span> ={' '}
-                    <span className="c-num">200</span>,{' '}
-                    <span className="c-comment">// LeetCode + Java</span>
-                    {'\n'}  <span className="c-prop">cgpa</span> ={' '}
-                    <span className="c-num">8.1</span>
-                    {'\n'})
-                  </code>
-                </pre>
+              <div className="portrait-stage">
+                <div className="portrait-frame">
+                  <img
+                    src={portraitImg}
+                    alt="Portrait of Krishna Sharma"
+                    width={540}
+                    height={540}
+                    fetchPriority="high"
+                    decoding="async"
+                    className="portrait-photo"
+                  />
+                  <div className="portrait-vignette" aria-hidden="true" />
+                  <div className="portrait-reticle tl" aria-hidden="true" />
+                  <div className="portrait-reticle tr" aria-hidden="true" />
+                  <div className="portrait-reticle bl" aria-hidden="true" />
+                  <div className="portrait-reticle br" aria-hidden="true" />
 
-                <div className="console-metrics">
+                  <div className="portrait-overlay-top">
+                    <span className="portrait-live-chip">
+                      <span className="status-dot" aria-hidden="true" />
+                      <span>AVAILABLE FOR ROLES</span>
+                    </span>
+                  </div>
+
+                  <div className="portrait-overlay-bottom">
+                    <div className="portrait-identity">
+                      <strong>Krishna Sharma</strong>
+                      <span>Android · Applied AI · Full-Stack</span>
+                    </div>
+                    <span className="portrait-coords">{profile.coordinates}</span>
+                  </div>
+                </div>
+
+                <div className="console-metrics portrait-metrics">
                   {heroHighlights.map((item) => (
                     <div className="metric-tile" key={item.label}>
                       <span>{item.label}</span>
@@ -185,15 +249,15 @@ export default function Hero() {
                 <div className="console-footer">
                   <span className="console-status">
                     <Cpu size={13} aria-hidden="true" />
-                    <span>Hardware HEVC · TFLite · WebRTC · Ethereum</span>
+                    <span>Kotlin · Compose · WebRTC · TFLite · MERN</span>
                   </span>
                   <span className="console-ping">
                     <Zap size={12} aria-hidden="true" />
-                    <span>{profile.coordinates}</span>
+                    <span>Vadodara, IN</span>
                   </span>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         </div>
       </section>

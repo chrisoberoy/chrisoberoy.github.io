@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
+import portraitImg from '../assets/krishna-portrait.jpg';
 import { profile } from '../data/resumeData';
 
 const navLinks = [
@@ -25,8 +26,15 @@ export default function Navbar() {
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="wrap nav-inner">
         <a className="brand" href="#home" aria-label="Krishna Sharma Home">
-          <span className="brand-badge" aria-hidden="true">
-            KS
+          <span className="brand-avatar-wrap" aria-hidden="true">
+            <img
+              src={portraitImg}
+              alt=""
+              width={38}
+              height={38}
+              className="brand-avatar"
+            />
+            <span className="brand-online-dot" />
           </span>
           <span className="brand-text">
             <strong>Krishna Sharma</strong>
